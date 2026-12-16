@@ -53,7 +53,47 @@ void *memset (void *m, int c, size_t n)
 		s = (char*)aligned_addr;
 	}
 
+	while (n--)
+		*s++ = (char) c;
+
 	return m;
+}
+
+void *memcpy(void *dst, const void *src, size_t n)
+{
+	unsigned char *d = (unsigned char *)dst;
+	const unsigned char *s = (const unsigned char *)src;
+
+	if ((((unsigned long)d | (unsigned long)s) & 7UL) == 0) {
+		while (n >= 8) {
+			*(uint64_t *)d = *(const uint64_t *)s;
+			d += 8;
+			s += 8;
+			n -= 8;
+		}
+	}
+	while (n--)
+		*d++ = *s++;
+
+	return dst;
+}
+
+void *memmove(void *dst, const void *src, size_t n)
+{
+	unsigned char *d = (unsigned char *)dst;
+	const unsigned char *s = (const unsigned char *)src;
+
+	if (d == s || n == 0)
+		return dst;
+	if (d < s)
+		return memcpy(dst, src, n);
+
+	d += n;
+	s += n;
+	while (n--)
+		*--d = *--s;
+
+	return dst;
 }
 
 int memcmp(const void *s1, const void *s2, size_t n)

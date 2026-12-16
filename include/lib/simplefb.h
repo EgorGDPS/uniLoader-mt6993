@@ -32,6 +32,7 @@ struct video_info {
 	int width;
 	int height;
 	int stride;
+	int pitch;
 	int scale;
 	int scale_f;
 	int rotate;

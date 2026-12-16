@@ -195,6 +195,12 @@ config SONY
 		help
 		  Say Y if your device uses Mediatek MT6893 SoC
 
+	config MT6993
+		bool "Support for Mediatek MT6993"
+		select MEDIATEK
+		help
+		  Say Y if your device uses Mediatek MT6993 SoC
+
 	config MT6897
 		bool "Support for Mediatek MT6897"
 		select MEDIATEK

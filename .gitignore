@@ -17,6 +17,7 @@ include/config/auto.conf
 include/generated/autoconf.h
 include/config
 boot.img
+boot-*.img
 blob/Image
 blob/dtb
 drivers/*.a

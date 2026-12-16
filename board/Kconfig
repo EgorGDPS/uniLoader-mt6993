@@ -497,6 +497,21 @@ menu "Device Support"
 		help
 		  Say Y if you want to include support for ZTE nubia Neo 2 5G
 
+	config MT6993_GENERIC
+		bool "Support for generic MediaTek MT6993 (Dimensity 9500)"
+		default n
+		depends on MT6993
+		help
+		  Say Y for a generic MediaTek MT6993 (Dimensity 9500) profile
+		  without OEM-specific framebuffer addresses.
+
+	config VIVO_PD2502
+		bool "Support for vivo X300 Pro (PD2502)"
+		default n
+		depends on MT6993
+		help
+		  Say Y if your device is vivo X300 Pro (PD2502)
+
 endmenu
 
 menu "Device Specific Addresses"

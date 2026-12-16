@@ -15,18 +15,23 @@
 
 struct video_info *fb_info;
 
-static void clean_fbmem(void *fb, int width, int height, int stride)
+static int fb_pitch(const struct video_info *info)
 {
-	memset(fb, 0x0, (width * height * stride));
+	return info->pitch ? info->pitch : info->width * info->stride;
 }
 
-static void draw_pixel(volatile char *fb, int x, int y, int width, int stride,
+static void clean_fbmem(void *fb, int pitch, int height)
+{
+	memset(fb, 0x0, (size_t)pitch * (size_t)height);
+}
+
+static void draw_pixel(volatile char *fb, int x, int y, int pitch, int stride,
 		       color c)
 {
 	long int location;
 
 	// Check bounds to prevent drawing outside the framebuffer
-	if (x < 0 || x >= width || y < 0 || y >= fb_info->height)
+	if (x < 0 || x >= fb_info->width || y < 0 || y >= fb_info->height)
 		return;
 
 	if (fb_info->rotate == 1) {
@@ -36,7 +41,7 @@ static void draw_pixel(volatile char *fb, int x, int y, int width, int stride,
 
 		location = (px * stride) + (py * phys_width * stride);
 	} else {
-		location = (x * stride) + (y * width * stride);
+		location = (x * stride) + (y * pitch);
 	}
 
 	switch (fb_info->format) {
@@ -143,7 +148,7 @@ void __simplefb_raw_print(const char *text, int text_x, int text_y,
 		}
 
 		if (current_y >= fb_info->height - SCALED_FONTH) {
-			clean_fbmem((char*)fb_info->address, fb_info->width, fb_info->height, fb_info->stride);
+			clean_fbmem((char*)fb_info->address, fb_pitch(fb_info), fb_info->height);
 			current_x = text_x;
 			current_y = FB_TEXT_TOP_PADDING;
 		}
@@ -161,7 +166,7 @@ void __simplefb_raw_print(const char *text, int text_x, int text_y,
 						for (int dx = 0; dx < fb_info->scale_f; dx++) {
 							draw_pixel(fb_info->address, current_x + x * fb_info->scale_f + dx,
 								   current_y + y * fb_info->scale_f + dy,
-								   fb_info->width, fb_info->stride, text_color);
+								   fb_pitch(fb_info), fb_info->stride, text_color);
 						}
 					}
 				}
@@ -202,8 +207,7 @@ static int simplefb_probe(void *data)
 {
 	fb_info = data;
 
-	clean_fbmem((char*)fb_info->address, fb_info->width, fb_info->height,
-		 fb_info->stride);
+	clean_fbmem((char*)fb_info->address, fb_pitch(fb_info), fb_info->height);
 
 	fb_info->scale_f = get_font_scale_factor();
 
